@@ -13,10 +13,25 @@ const string Password = "developer";
 
 var builder = WebApplication.CreateBuilder(args);
 var portText = Environment.GetEnvironmentVariable("PORT");
+var inContainer = string.Equals(
+    Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
 var port = int.TryParse(portText, out var parsedPort) && parsedPort is > 0 and < 65536
     ? parsedPort
-    : 5088;
-builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Any, port));
+    : inContainer ? 8080 : 5088;
+var ports = new HashSet<int> { port };
+if (inContainer)
+{
+    ports.Add(8080);
+    ports.Add(5088);
+}
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    foreach (var listenPort in ports.OrderBy(value => value))
+        options.Listen(IPAddress.Any, listenPort);
+});
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
