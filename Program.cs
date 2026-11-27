@@ -145,8 +145,9 @@ static string Hidden(AntiforgeryTokenSet tokens) =>
 static string LoginPage(AntiforgeryTokenSet tokens, bool wrongPassword, string username)
 {
     var error = wrongPassword
-        ? """<p class="error">كلمة المرور غير صحيحة</p>"""
+        ? """<p class="error" role="alert">كلمة المرور غير صحيحة</p>"""
         : "";
+    var passwordClass = wrongPassword ? "invalid" : "";
 
     return $"""
         <!DOCTYPE html>
@@ -157,32 +158,24 @@ static string LoginPage(AntiforgeryTokenSet tokens, bool wrongPassword, string u
           <title>تسجيل الدخول</title>
           {PageCss.Styles}
         </head>
-        <body>
-          <main class="page">
-            <p class="subtitle">الموقع شغال</p>
-            <p class="lead" dir="ltr">The site is online.</p>
-            <section class="card">
-              <h1>تسجيل الدخول</h1>
-              <form class="transition" method="post" action="/login" accept-charset="utf-8">
-                {Hidden(tokens)}
-                <div class="field">
-                  <div class="pair">
-                    <label for="username">اسم المستخدم</label>
-                    <input id="username" name="username" type="text" maxlength="64" autocomplete="username" value="{E(username)}">
-                  </div>
-                </div>
-                <div class="field">
-                  <div class="pair">
-                    <label for="password">كلمة المرور</label>
-                    <input id="password" name="password" type="password" maxlength="64" autocomplete="current-password">
-                  </div>
-                  {error}
-                </div>
-                <div class="pair">
-                  <button class="btn btn-primary" type="submit">دخول</button>
-                </div>
-              </form>
-            </section>
+        <body class="login-page">
+          <main class="login-card">
+            <p class="brand-title">الموقع شغال</p>
+            <p class="brand-en">The site is online.</p>
+            <h1>تسجيل الدخول</h1>
+            <form class="transition" method="post" action="/login" accept-charset="utf-8">
+              {Hidden(tokens)}
+              <div class="field">
+                <label for="username">اسم المستخدم</label>
+                <input id="username" name="username" type="text" maxlength="64" autocomplete="username" value="{E(username)}">
+              </div>
+              <div class="field">
+                <label for="password">كلمة المرور</label>
+                <input id="password" class="{passwordClass}" name="password" type="password" maxlength="64" autocomplete="current-password">
+                {error}
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">دخول</button>
+            </form>
           </main>
           {PageCss.Motion}
         </body>
@@ -215,16 +208,12 @@ static string TablePage(
                   <td class="actions">
                     <form method="get" action="/">
                       <input type="hidden" name="edit" value="{E(item.Id)}">
-                      <div class="pair">
-                        <button class="btn btn-quiet" type="submit">تعديل</button>
-                      </div>
+                      <button class="btn btn-quiet" type="submit">تعديل</button>
                     </form>
                     <form method="post" action="/delete">
                       {token}
                       <input type="hidden" name="id" value="{E(item.Id)}">
-                      <div class="pair">
-                        <button class="btn btn-danger" type="submit">حذف</button>
-                      </div>
+                      <button class="btn btn-danger" type="submit">حذف</button>
                     </form>
                   </td>
                 </tr>
@@ -245,55 +234,57 @@ static string TablePage(
           <title>السجلات</title>
           {PageCss.Styles}
         </head>
-        <body>
-          <main class="page">
-            <p class="subtitle">الموقع شغال</p>
-            <p class="lead" dir="ltr">The site is online.</p>
-            <section class="card">
-              <h1>السجلات</h1>
-              <img class="photo" src="/picture.png" alt="صورة الموقع">
+        <body class="app-page">
+          <div class="app-shell">
+            <header class="topbar">
+              <div class="brand">
+                <p class="brand-title">الموقع شغال</p>
+                <p class="brand-en">The site is online.</p>
+              </div>
               <form class="transition" method="post" action="/logout" accept-charset="utf-8">
                 {token}
-                <div class="pair">
-                  <button class="btn btn-quiet" type="submit">تسجيل الخروج</button>
-                </div>
+                <button class="btn btn-ghost" type="submit">تسجيل الخروج</button>
               </form>
-              <form method="post" action="/save" accept-charset="utf-8">
-                {token}
-                <input type="hidden" name="id" value="{E(editId)}">
-                <div class="field">
-                  <div class="pair">
+            </header>
+            <main class="content">
+              <section class="card banner-card">
+                <img class="banner" src="/picture.png" alt="">
+              </section>
+              <section class="card">
+                <h1>السجلات</h1>
+                <form method="post" action="/save" accept-charset="utf-8">
+                  {token}
+                  <input type="hidden" name="id" value="{E(editId)}">
+                  <div class="field">
                     <label for="name">الاسم</label>
                     <input id="name" name="name" type="text" maxlength="120" value="{E(name)}">
+                    {nameErrorHtml}
                   </div>
-                  {nameErrorHtml}
-                </div>
-                <div class="field">
-                  <div class="pair">
+                  <div class="field">
                     <label for="note">الملاحظة</label>
                     <input id="note" name="note" type="text" maxlength="500" value="{E(note)}">
                   </div>
-                </div>
-                <div class="pair">
                   <button class="btn btn-primary" type="submit">حفظ</button>
+                </form>
+              </section>
+              <section class="card">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>الاسم</th>
+                        <th>الملاحظة</th>
+                        <th>إجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows}
+                    </tbody>
+                  </table>
                 </div>
-              </form>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>الاسم</th>
-                      <th>الملاحظة</th>
-                      <th>إجراءات</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </main>
+              </section>
+            </main>
+          </div>
           {PageCss.Motion}
         </body>
         </html>
@@ -305,110 +296,162 @@ static class PageCss
     public const string Styles = """
     <style>
       * { box-sizing: border-box; }
+      html { direction: rtl; }
       body {
         margin: 0;
         min-height: 100vh;
-        color: #24312e;
-        background: #eef2f1;
+        color: #101828;
+        background: #f2f4f7;
         font-family: "Segoe UI", Tahoma, sans-serif;
-        font-size: 1.05rem;
-        line-height: 1.7;
+        font-size: 16px;
+        line-height: 1.6;
+        text-align: right;
       }
-      .page {
-        width: min(44rem, calc(100% - 2rem));
-        margin: 2rem auto;
-        transition: opacity 0.4s ease, transform 0.4s ease;
+      .login-card, .app-shell { animation: enter 0.4s ease; transition: opacity 0.35s ease, transform 0.35s ease; }
+      body.leaving .login-card, body.leaving .app-shell { opacity: 0; transform: translateY(8px); }
+      @keyframes enter { from { opacity: 0; } to { opacity: 1; } }
+      body.login-page {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background: #e8edf3;
       }
-      body { animation: enter 0.45s ease; }
-      body.leaving .page { opacity: 0; transform: translateY(8px); }
-      @keyframes enter {
-        from { opacity: 0; }
-        to { opacity: 1; }
+      .login-card {
+        width: min(400px, 100%);
+        background: #fff;
+        border: 1px solid #e4e7ec;
+        border-radius: 16px;
+        padding: 32px 28px 28px;
+        box-shadow: 0 16px 40px rgba(16, 24, 40, 0.08);
       }
-      .subtitle { margin: 0; font-size: 1.5rem; font-weight: 650; }
-      .lead { margin: 0.2rem 0 1rem; color: #5c6b66; }
+      .brand-title { margin: 0; font-size: 15px; font-weight: 700; color: #175cd3; }
+      .brand-en {
+        margin: 2px 0 0;
+        direction: ltr;
+        unicode-bidi: isolate;
+        text-align: right;
+        font-size: 13px;
+        color: #667085;
+      }
+      .login-card h1 { margin: 20px 0 18px; font-size: 28px; line-height: 1.3; font-weight: 700; }
+      .topbar {
+        display: flex;
+        direction: rtl;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+        padding: 12px 24px;
+        background: #fff;
+        border-bottom: 1px solid #e4e7ec;
+      }
+      .brand { min-width: 0; }
+      .topbar .brand-title { font-size: 18px; color: #101828; }
+      .content {
+        width: min(880px, calc(100% - 32px));
+        margin: 24px auto 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
       .card {
         background: #fff;
-        border: 1px solid #d5dedb;
-        border-radius: 14px;
-        padding: 1.5rem;
-        box-shadow: 0 8px 24px rgba(36, 49, 46, 0.05);
+        border: 1px solid #e4e7ec;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
       }
-      h1 { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 650; }
-      .field { margin: 0 0 1rem; }
-      .pair { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.75rem; }
-      label { flex: 0 0 7.5rem; white-space: nowrap; }
-      input[type="text"], input[type="password"] {
-        flex: 1 1 auto;
-        min-width: 0;
+      .banner-card { padding: 8px; }
+      .banner {
+        display: block;
         width: 100%;
-        font: inherit;
-        line-height: 1.5;
-        padding: 0.45rem 0.7rem;
-        color: #24312e;
-        background: #fff;
-        border: 1px solid #c5d2ce;
+        height: 72px;
+        object-fit: cover;
         border-radius: 8px;
       }
-      .btn {
+      h1 { margin: 0 0 16px; font-size: 20px; font-weight: 700; }
+      .field { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin: 0 0 16px; }
+      label { display: block; margin: 0; font-size: 14px; font-weight: 600; color: #344054; }
+      input[type="text"], input[type="password"] {
+        display: block;
+        width: 100%;
+        height: 44px;
+        margin: 0;
+        padding: 0 12px;
         font: inherit;
-        line-height: 1.4;
-        padding: 0.45rem 1rem;
+        color: #101828;
+        background: #fff;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+      }
+      input:focus { outline: 2px solid #b2ddff; border-color: #84caff; }
+      input.invalid { border-color: #f04438; background: #fffafa; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 16px;
         border-radius: 8px;
         border: 1px solid transparent;
+        font: inherit;
+        font-weight: 600;
+        line-height: 1;
         cursor: pointer;
         white-space: nowrap;
       }
-      .btn-primary { background: #3d6b62; color: #fff; border-color: #3d6b62; }
-      .btn-quiet { background: #fff; color: #3d6b62; border-color: #b7c9c4; }
-      .btn-danger { background: #fff; color: #8d4a46; border-color: #e2c8c6; }
-      .error { color: #8d1d1d; font-weight: 650; margin: 0.4rem 0 0; }
-      .photo {
-        display: block;
-        width: 100%;
-        max-height: 200px;
-        object-fit: cover;
-        object-position: center;
-        margin: 0 0 1.25rem;
-        border-radius: 12px;
+      .btn-primary { background: #175cd3; color: #fff; }
+      .btn-primary:hover { background: #1849a9; }
+      .btn-block { width: 100%; height: 44px; }
+      .btn-ghost { background: #fff; color: #344054; border-color: #d0d5dd; }
+      .btn-quiet { background: #fff; color: #175cd3; border-color: #b2ddff; }
+      .btn-danger { background: #fff; color: #b42318; border-color: #fecdca; }
+      .error {
+        margin: 0;
+        padding: 8px 10px;
+        color: #b42318;
+        background: #fef3f2;
+        border: 1px solid #fecdca;
+        border-radius: 8px;
+        font-weight: 600;
       }
-      .table-wrap { overflow-x: auto; margin-top: 1.25rem; }
-      table { border-collapse: collapse; width: 100%; }
-      th, td { border-bottom: 1px solid #e1e8e6; padding: 0.7rem 0.5rem; text-align: right; vertical-align: middle; }
-      th { color: #5c6b66; font-weight: 650; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 12px 10px; text-align: right; vertical-align: middle; border-bottom: 1px solid #eaecf0; }
+      th { font-size: 13px; font-weight: 700; color: #667085; background: #f9fafb; }
       td.actions { white-space: nowrap; }
-      td.actions form { display: inline-block; }
-      td.actions .pair { display: inline-flex; margin-inline-start: 0.4rem; }
+      td.actions form { display: inline-block; margin-inline-start: 8px; }
       .loading[hidden] { display: none !important; }
       .loading {
         position: fixed;
         inset: 0;
-        z-index: 5;
+        z-index: 20;
         display: grid;
         place-items: center;
-        background: rgba(238, 242, 241, 0.9);
+        background: rgba(242, 244, 247, 0.88);
       }
       .loading-card {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        padding: 0.9rem 1.1rem;
+        gap: 10px;
+        padding: 14px 16px;
         background: #fff;
-        border: 1px solid #d5dedb;
+        border: 1px solid #e4e7ec;
         border-radius: 12px;
       }
       .loading-card p { margin: 0; }
       .spinner {
-        width: 1.15rem;
-        height: 1.15rem;
-        border: 3px solid #d5dedb;
-        border-top-color: #3d6b62;
+        width: 18px;
+        height: 18px;
+        border: 3px solid #e4e7ec;
+        border-top-color: #175cd3;
         border-radius: 50%;
         animation: spin 0.7s linear infinite;
       }
       @keyframes spin { to { transform: rotate(360deg); } }
       @media (prefers-reduced-motion: reduce) {
-        body, .page, .spinner { animation: none; transition: none; }
+        .login-card, .app-shell, .spinner { animation: none; transition: none; }
       }
     </style>
     """;

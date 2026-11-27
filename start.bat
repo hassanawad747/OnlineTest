@@ -10,7 +10,7 @@ call :ensurehost
 call :listening
 if not errorlevel 1 goto open
 
-start "OnlineTest" cmd /k call "%~f0" server
+start "OnlineTest" /D "%~dp0" cmd /k call "%~f0" server
 
 set /a tries=0
 :wait
@@ -41,7 +41,12 @@ powershell -NoProfile -Command "try { $c = New-Object System.Net.Sockets.TcpClie
 goto :eof
 
 :server
+cd /d "%~dp0"
 set "DOTNET=%ProgramFiles%\dotnet\dotnet.exe"
 if not exist "%DOTNET%" set "DOTNET=dotnet"
+:run
+echo Starting OnlineTest at http://127.0.0.1:5088
 "%DOTNET%" run --urls http://127.0.0.1:5088
-exit /b %ERRORLEVEL%
+echo OnlineTest stopped. Starting again in 3 seconds.
+ping -n 4 127.0.0.1 >nul
+goto run
