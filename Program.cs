@@ -16,7 +16,7 @@ var portText = Environment.GetEnvironmentVariable("PORT");
 var port = int.TryParse(portText, out var parsedPort) && parsedPort is > 0 and < 65536
     ? parsedPort
     : 5088;
-builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(port));
+builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Any, port));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
