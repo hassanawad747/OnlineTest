@@ -7,6 +7,7 @@ RUN dotnet publish OnlineTest.csproj -c Release -o /app/publish /p:UseAppHost=fa
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
-COPY --from=build /app/publish .
+COPY --from=build --chown=app:app /app/publish .
+USER app
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "OnlineTest.dll"]

@@ -11,27 +11,31 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 const string UserName = "developer";
 const string Password = "developer";
 
-var builder = WebApplication.CreateBuilder(args);
 var portText = Environment.GetEnvironmentVariable("PORT");
-var inContainer = string.Equals(
-    Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"),
-    "true",
-    StringComparison.OrdinalIgnoreCase);
+var hosted = string.Equals(
+        Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"),
+        "true",
+        StringComparison.OrdinalIgnoreCase)
+    || Environment.GetEnvironmentVariable("RAILWAY_ENVIRONMENT") is not null
+    || Environment.GetEnvironmentVariable("RAILWAY_PROJECT_ID") is not null;
 var port = int.TryParse(portText, out var parsedPort) && parsedPort is > 0 and < 65536
     ? parsedPort
-    : inContainer ? 8080 : 5088;
-var ports = new HashSet<int> { port };
-if (inContainer)
+    : hosted ? 8080 : 5088;
+var ports = new SortedSet<int> { port };
+if (hosted)
 {
     ports.Add(8080);
     ports.Add(5088);
 }
 
-builder.WebHost.ConfigureKestrel(options =>
-{
-    foreach (var listenPort in ports.OrderBy(value => value))
-        options.Listen(IPAddress.Any, listenPort);
-});
+// The ASP.NET container image sets ASPNETCORE_HTTP_PORTS, which binds IPv6.
+// Clear it before the host is built and publish IPv4 addresses only.
+var urls = string.Join(";", ports.Select(listenPort => $"http://0.0.0.0:{listenPort}"));
+Environment.SetEnvironmentVariable("ASPNETCORE_HTTP_PORTS", null);
+Environment.SetEnvironmentVariable("ASPNETCORE_HTTPS_PORTS", null);
+Environment.SetEnvironmentVariable("ASPNETCORE_URLS", urls);
+
+var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
