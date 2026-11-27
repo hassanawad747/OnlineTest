@@ -12,7 +12,7 @@ const string UserName = "developer";
 const string Password = "developer";
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.UseUrls("http://onlinetest.local:5088");
+builder.WebHost.UseUrls("http://127.0.0.1:5088");
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {

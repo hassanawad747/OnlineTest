@@ -1,5 +1,6 @@
 ﻿OnlineTest
 موقع محلي صغير على http://onlinetest.local:5088
+الاسم onlinetest.local يشير إلى 127.0.0.1 في ملف hosts.
 الصفحة تقول: الموقع شغال / The site is online.
 
 تسجيل الدخول
