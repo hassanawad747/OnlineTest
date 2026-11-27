@@ -46,7 +46,7 @@ set "DOTNET=%ProgramFiles%\dotnet\dotnet.exe"
 if not exist "%DOTNET%" set "DOTNET=dotnet"
 :run
 echo Starting OnlineTest at http://127.0.0.1:5088
-"%DOTNET%" run --urls http://127.0.0.1:5088
+"%DOTNET%" run --urls http://0.0.0.0:5088
 echo OnlineTest stopped. Starting again in 3 seconds.
 ping -n 4 127.0.0.1 >nul
 goto run

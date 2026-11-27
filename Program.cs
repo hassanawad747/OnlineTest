@@ -12,7 +12,11 @@ const string UserName = "developer";
 const string Password = "developer";
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.UseUrls("http://127.0.0.1:5088");
+var portText = Environment.GetEnvironmentVariable("PORT");
+var port = int.TryParse(portText, out var parsedPort) && parsedPort is > 0 and < 65536
+    ? parsedPort
+    : 5088;
+builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(port));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
