@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "OnlineTest": {
+      "commandName": "Project",
+      "applicationUrl": "http://onlinetest.local:5088",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
